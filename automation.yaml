@@ -1,0 +1,61 @@
+# automation.yaml
+# Example Home Assistant automation for the "Reolink Alert clip link" setup (see README.md).
+#
+# When the <CamerrName>_<Alert> is triggered, this posts a
+# notification in Home Assistant's notification bell (the bell in the sidebar). The notification
+# contains a "Play clip" link. Clicking it opens the Clips dashboard, where clip-player-card.js
+# plays the NVR recording starting 10 seconds before the event.
+#
+# HOW TO USE
+#   1. Settings > Automations & scenes > Create automation > Create new automation.
+#   2. Open the three-dot menu, choose "Edit in YAML", and paste everything below.
+#   3. Change the three things marked CHANGE ME (entity IDs and camera name).
+#   4. Save. To add another camera, duplicate the automation and change the same three things.
+#
+# FINDING YOUR ENTITY IDS
+#   The entity IDs below follow the pattern <camera>_intrusion_area_1_<type>, which is a guess.
+#   List the real ones in Developer Tools > Template with:
+#
+#     {% for s in states.binary_sensor if 'intrusion' in s.entity_id %}
+#     {{ s.entity_id }} : {{ s.name }}
+#     {% endfor %}
+#
+#   The intrusion sensors only exist after the zones have been set up in the Reolink app or
+#   client (Settings > Detection alarm > Smart event detection).
+#
+# THE LINK
+#   /dashboard-clips/play?cam=<camera name>&t=<event time, Unix seconds>
+#   "dashboard-clips" is the URL of the Clips dashboard and "play" is the path of its view
+#   (see README.md). If you chose different names there, change them in the message below.
+#
+# TESTING WITHOUT WAITING FOR AN EVENT
+#   Trigger the automation manually from home assistant by clicking the 3 dots next to the automation and selecting <play actions>
+
+alias: <CameraName> clip link                       # CHANGE ME (camera name)
+description: Notification with a link that plays the NVR recording from 10 s before the event
+mode: single
+max_exceeded: silent        # a repeat trigger while the 30 s delay below runs is ignored, without a log warning
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.<CamerrName>_<Alert>   # CHANGE ME
+    to: "on"
+    id: person
+  - trigger: state
+    entity_id: binary_sensor.<CamerrName>_<Alert>   # CHANGE ME
+    to: "on"
+    id: animal
+variables:
+  cam: <CameraName>        # CHANGE ME: exactly as the camera is named in Media > Reolink
+  what: "{{ 'Person' if trigger.id == 'person' else 'Animal' }}"   # CHANGE ME to the alert type
+  t: "{{ as_timestamp(now()) | int }}"      # event time in Unix seconds
+actions:
+  - action: persistent_notification.create
+    data:
+      notification_id: "intrusion_{{ cam | lower }}_{{ t }}"
+      title: "{{ cam }}: {{ what }} in intrusion area 1"
+      message: >-
+        {{ what }} detected at {{ now().strftime('%H:%M:%S') }}.
+        [Play clip](/dashboard-clips/play?cam={{ cam }}&t={{ t }})
+  # Cool-down: ignore further triggers for 30 seconds so one visitor makes one notification.
+  # Change or remove to suit.
+  - delay: "00:00:30"
