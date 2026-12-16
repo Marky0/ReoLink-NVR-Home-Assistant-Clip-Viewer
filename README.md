@@ -60,19 +60,7 @@ Tested with Home Assistant 2026.12.2 (running on a Raspberry Pi 4) and a Reolink
 ### 2. Create the Clips dashboard
 
 1. Go to **Settings > Dashboards > Add dashboard > New dashboard from scratch**. Title it `Clips` and set the URL to `dashboard-clips`.
-2. Open the new dashboard, click the pencil, open the three-dot menu, choose **Raw configuration editor**, and paste:
-
-```yaml
-views:
-  - title: Play
-    path: play
-    panel: true
-    cards:
-      - type: custom:clip-player-card
-        entity: camera.<CameraName>_fluent   # any Reolink camera entity; see the options below
-        lead: 10
-        resolution: Low
-```
+2. Open the new dashboard, click the pencil, open the three-dot menu, choose **Raw configuration editor**, and paste the contents of the file `dashboard.yaml`.
 
 `entity` can be any Reolink camera entity ID (for example the one your <CameraName> already has). It is only used so that Home Assistant loads its video player.
 
