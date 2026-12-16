@@ -1,0 +1,9 @@
+views:
+  - title: Play
+    path: play
+    panel: true
+    cards:
+      - type: custom:clip-player-card
+        entity: camera.<CameraName>_fluent   # any Reolink camera entity; see the options below
+        lead: 10
+        resolution: Low
