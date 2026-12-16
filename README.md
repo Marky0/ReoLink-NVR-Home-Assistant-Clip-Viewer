@@ -12,8 +12,8 @@ There is no extra storage, no video recording by Home Assistant and nothing runn
 | File | What it is |
 | --- | --- |
 | `clip-player-card.js` | A small custom dashboard card that finds the right NVR recording for a time and plays it from the right point. |
+| `dashboard.yaml` | Used in conjunction with `clip-player-card.js` to create a custom dashboard to view the clip |
 | `automation.yaml` | An example automation that creates the notification and its link when the intrusion sensors fire. |
-| `README.md` | This guide. |
 
 ## How it works
 
